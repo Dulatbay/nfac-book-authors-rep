@@ -26,16 +26,23 @@ def _issue_token(username: str, password: str) -> Token:
 
 @auth_router.post("/register", response_model=AuthorOut, status_code=status.HTTP_201_CREATED)
 def register(data: AuthorCreate):
+
     if author_repository.get_by_username(data.username):
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Username already taken")
-    author = Author(
-        first_name=data.first_name,
-        last_name=data.last_name,
-        username=data.username,
-        password_hash=get_password_hash(data.password),
-        image_url=str(data.image_url) if data.image_url else None,
-    )
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Username already taken")
+
+    author = Author()
+    author.first_name = data.first_name
+    author.last_name = data.last_name
+    author.username = data.username
+    author.password_hash = get_password_hash(data.password)
+    author.image_url = None
     return author_out(author_repository.add(author))
+
+
+# username, hashpassword
+
+
+#
 
 
 @auth_router.post("/login", response_model=Token)

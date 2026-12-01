@@ -1,20 +1,23 @@
-from dataclasses import dataclass, field
+from sqlalchemy import Integer, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from entities.book import Book
+from core.database import Base
 
 
-@dataclass
-class Author:
-    first_name: str
-    last_name: str
-    username: str
-    password_hash: str
-    image_url: str | None = None
-    ID: int = -1
-    books: list[Book] = field(default_factory=list)
+class Author(Base):
+    # Класс -> таблица, атрибут -> колонка, экземпляр -> строка
+    __tablename__ = "authors"
 
-    def calculate_rating(self) -> float:
-        rated = [b.rating for b in self.books if b.rating is not None]
-        if not rated:
-            return 0.0
-        return round(sum(rated) / len(rated), 2)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    first_name: Mapped[str] = mapped_column(String(64))
+    last_name: Mapped[str] = mapped_column(String(64))
+    username: Mapped[str] = mapped_column(String(32), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
+
+
+    # # One-to-Many: автор -> книги (двусторонняя навигация через back_populates)
+    # books: Mapped[list["BookModel"]] = relationship(  # noqa: F821
+    #     back_populates="author", cascade="all, delete-orphan"
+    # )

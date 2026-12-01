@@ -15,7 +15,8 @@ async function api(path, { method = "GET", body } = {}) {
 
 function toast(msg) {
   const t = document.getElementById("toast");
-  t.textContent = msg; t.hidden = false;
+  t.textContent = msg;
+  t.hidden = false;
   clearTimeout(toast._t); toast._t = setTimeout(() => (t.hidden = true), 3000);
 }
 
